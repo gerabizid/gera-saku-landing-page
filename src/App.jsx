@@ -1,39 +1,62 @@
 import { useState } from 'react'
 
-const WA_URL = 'https://wa.me/628111303098?text=' + encodeURIComponent('Halo Gera Saku, saya butuh bantuan.')
 const APK = '/Gera-Saku.apk'
 const APP_URL = 'https://gera-saku.vercel.app'
+const WA_URL = 'https://wa.me/628111303098?text=' + encodeURIComponent('Halo Gera Saku, saya butuh bantuan.')
 
 const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID')
 const num = 'font-mono tabular-nums whitespace-nowrap'
+const label = 'font-mono text-[11px] uppercase tracking-wider text-slate-500'
+const btnPrimary = 'inline-flex items-center justify-center gap-2 rounded-md bg-[#61E3FC] px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-[#3fd6f3]'
+const btnSecondary = 'inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-900'
+const h2 = 'mt-4 max-w-2xl text-3xl font-extrabold leading-tight tracking-[-0.03em] text-slate-900 sm:text-4xl'
 
-/* ---------- Kecil-kecil ---------- */
+/* Harga jual aman = (modal + biaya tetap per porsi + laba) / (1 - potongan), dibulatkan ke atas ke Rp500. */
+const safePrice = (cost, pct) => Math.ceil(cost / (1 - pct) / 500) * 500
+
+/* ---------- Ikon & potongan kecil ---------- */
+
+const svgProps = { viewBox: '0 0 20 20', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
+const DownloadIcon = () => <svg {...svgProps} className="h-4 w-4"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 16h12" /></svg>
+const CheckIcon = () => <svg {...svgProps} className="h-4 w-4 shrink-0 text-emerald-600"><path d="M4 10.5 8 14.5 16 6" /></svg>
+const CrossIcon = () => <svg {...svgProps} className="h-4 w-4 shrink-0 text-rose-500"><path d="M5 5l10 10M15 5 5 15" /></svg>
+const LockIcon = () => <svg {...svgProps} className="h-3.5 w-3.5"><rect x="4" y="9" width="12" height="8" rx="2" /><path d="M7 9V6a3 3 0 0 1 6 0v3" /></svg>
 
 function Logo() {
   return (
     <span className="flex items-center gap-2.5">
-      <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#61E3FC" />
-        <path d="M9 13h14v10a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="none" stroke="#0F172A" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M12 13V11a4 4 0 0 1 8 0v2" fill="none" stroke="#0F172A" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="16" cy="19" r="1.6" fill="#0F172A" />
-      </svg>
+      <img src="/logo.png" alt="Logo Gera Saku" className="h-8 w-8 object-contain" />
       <span className="text-[17px] font-bold tracking-tight text-slate-900">Gera Saku</span>
     </span>
   )
 }
 
-function DownloadIcon() {
+function ApkButton({ children, className = btnPrimary }) {
+  return <a href={APK} download="Gera-Saku.apk" className={className}><DownloadIcon /> {children}</a>
+}
+
+function AppButton({ children, className = btnSecondary }) {
+  return <a href={APP_URL} target="_blank" rel="noopener noreferrer" className={className}>{children}</a>
+}
+
+function SectionHead({ kicker, title, text }) {
   return (
-    <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 16h12" />
-    </svg>
+    <>
+      <p className={label}>{kicker}</p>
+      <h2 className={h2}>{title}</h2>
+      {text && <p className="mt-4 max-w-2xl text-slate-600">{text}</p>}
+    </>
   )
 }
 
-const btnPrimary = 'inline-flex items-center justify-center gap-2 rounded-md bg-[#61E3FC] px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:bg-[#3fd6f3]'
-const btnSecondary = 'inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition-colors hover:border-slate-900'
-const label = 'font-mono text-[11px] uppercase tracking-wider text-slate-500'
+function Row({ k, v, strong, last }) {
+  return (
+    <div className={`flex items-baseline justify-between gap-4 py-3 ${last ? '' : 'border-b border-slate-200'}`}>
+      <dt className="min-w-0 text-sm text-slate-600">{k}</dt>
+      <dd className={`${num} ${strong ? 'text-xl font-semibold text-slate-900 sm:text-2xl' : 'text-base text-slate-900'}`}>{v}</dd>
+    </div>
+  )
+}
 
 /* ---------- Navbar ---------- */
 
@@ -43,91 +66,100 @@ function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <a href="#top" aria-label="Gera Saku, ke atas"><Logo /></a>
         <nav aria-label="Utama" className="hidden gap-8 text-sm font-medium text-slate-600 md:flex">
+          <a href="#kenapa" className="hover:text-slate-900">Kenapa</a>
           <a href="#fitur" className="hover:text-slate-900">Fitur</a>
-          <a href="#simulasi" className="hover:text-slate-900">Simulasi HPP</a>
-          <a href="#pasang" className="hover:text-slate-900">Cara Pasang</a>
+          <a href="#mulai" className="hover:text-slate-900">Cara Mulai</a>
         </nav>
         <div className="flex items-center gap-2">
-          <a href={APP_URL} target="_blank" rel="noopener noreferrer" className={`${btnSecondary} hidden sm:inline-flex`}>Buka Web App</a>
-          <a href={APK} download="Gera-Saku.apk" className={btnPrimary}><DownloadIcon /> Download APK</a>
+          <AppButton className={`${btnSecondary} hidden sm:inline-flex`}>Buka Web App</AppButton>
+          <ApkButton>Download APK</ApkButton>
         </div>
       </div>
     </header>
   )
 }
 
-/* ---------- Mockup interaktif ---------- */
+/* ---------- Hero + mockup HP ---------- */
 
 const TX = [
-  ['Nasi ayam geprek x2', 36000],
-  ['Es teh x3', 15000],
-  ['Paket hemat A', 28000],
+  ['Nasi ayam geprek x2', 'Tunai', 36000],
+  ['Es teh x3', 'QRIS', 15000],
+  ['Paket hemat A', 'Tunai', 28000],
 ]
 
-function Mockup() {
-  const [owner, setOwner] = useState(true)
+function PhoneFrame({ children }) {
   return (
-    <div className="border border-slate-200 bg-white">
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-        <span className="text-sm font-semibold text-slate-900">Ringkasan hari ini</span>
-        <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-slate-500">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#61E3FC] ring-1 ring-slate-900/20" /> Shift pagi berjalan
-        </span>
-      </div>
-
-      <div className="grid grid-cols-2 divide-x divide-slate-200 border-b border-slate-200">
-        <div className="p-3 sm:p-4">
-          <p className={label}>Omzet</p>
-          <p className={`mt-1 text-base font-semibold sm:text-xl text-slate-900 ${num}`}>{rp(1248000)}</p>
-          <p className={`mt-1 text-xs text-slate-500 ${num}`}>47 transaksi</p>
-        </div>
-        <div className="p-3 sm:p-4">
-          <p className={label}>Laba bersih</p>
-          {owner ? (
-            <p className={`mt-1 text-base font-semibold sm:text-xl text-slate-900 ${num}`}>{rp(412500)}</p>
-          ) : (
-            <p className={`mt-1 text-base font-semibold sm:text-xl text-slate-400 ${num}`}>Rp ••••••</p>
-          )}
-          <p className="mt-1 text-xs text-slate-500">{owner ? 'Terbuka (PIN owner)' : 'Terkunci, butuh PIN owner'}</p>
-        </div>
-      </div>
-
-      <ul className="divide-y divide-slate-200 border-b border-slate-200 text-sm">
-        {TX.map(([name, amount]) => (
-          <li key={name} className="flex items-center justify-between gap-3 px-4 py-2.5">
-            <span className="text-slate-700">{name}</span>
-            <span className={`text-slate-900 ${num}`}>{rp(amount)}</span>
-          </li>
-        ))}
-      </ul>
-
-      <div className="flex items-center justify-between gap-3 p-4">
-        <div role="group" aria-label="Mode tampilan" className="inline-flex border border-slate-300 text-sm font-semibold">
-          {[[true, 'Owner'], [false, 'Kasir']].map(([val, name]) => (
-            <button
-              key={name}
-              onClick={() => setOwner(val)}
-              aria-pressed={owner === val}
-              className={`px-4 py-2 transition-colors ${owner === val ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:text-slate-900'}`}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <p className="text-right text-xs text-slate-500">Data contoh</p>
-      </div>
+    <div className="mx-auto w-full max-w-[300px] rounded-[2.25rem] border-[7px] border-slate-900 bg-slate-900 shadow-sm">
+      <div className="mx-auto -mb-1 h-1.5 w-16 rounded-full bg-slate-700" />
+      <div className="mt-1.5 overflow-hidden rounded-[1.6rem] bg-white">{children}</div>
     </div>
   )
 }
 
-/* ---------- Hero ---------- */
+function HeroPhone() {
+  const [owner, setOwner] = useState(true)
+  return (
+    <div>
+      <PhoneFrame>
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+          <span className="text-sm font-bold text-slate-900">Gera Saku</span>
+          <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider ${owner ? 'bg-[#61E3FC] text-slate-900' : 'bg-slate-100 text-slate-600'}`}>
+            {!owner && <LockIcon />}{owner ? 'Mode Owner' : 'Mode Kasir'}
+          </span>
+        </div>
+        <div className="grid grid-cols-2 divide-x divide-slate-200 border-b border-slate-200">
+          <div className="p-3">
+            <p className={label}>Omzet</p>
+            <p className={`mt-1 text-sm font-semibold text-slate-900 ${num}`}>{rp(1248000)}</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">47 transaksi</p>
+          </div>
+          <div className="p-3">
+            <p className={label}>Laba bersih</p>
+            {owner ? (
+              <p className={`mt-1 text-sm font-semibold text-slate-900 ${num}`}>{rp(412500)}</p>
+            ) : (
+              <p className={`mt-1 text-sm font-semibold text-slate-300 ${num}`}>Rp ••••••</p>
+            )}
+            <p className="mt-0.5 text-[11px] text-slate-500">{owner ? 'Terbuka' : 'Butuh PIN owner'}</p>
+          </div>
+        </div>
+        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px]">
+          <span className="flex items-center gap-1.5 text-slate-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Shift pagi • Dina</span>
+          <span className={`${num} text-slate-900`}>Laci {rp(1048000)}</span>
+        </div>
+        <ul className="divide-y divide-slate-200 text-xs">
+          {TX.map(([name, pay, amount]) => (
+            <li key={name} className="flex items-center justify-between gap-2 px-4 py-2.5">
+              <span className="min-w-0 truncate text-slate-700">{name} <span className="ml-1 rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-500">{pay}</span></span>
+              <span className={`${num} text-slate-900`}>{rp(amount)}</span>
+            </li>
+          ))}
+        </ul>
+        {owner ? (
+          <p className="border-t border-slate-200 px-4 py-3 text-[11px] text-slate-500">Rekap shift tersimpan. Void hari ini: 2.</p>
+        ) : (
+          <div className="border-t border-slate-200 px-4 py-3">
+            <p className="flex items-center gap-1.5 text-[11px] text-slate-600"><LockIcon /> Laporan laba terkunci. Masukkan PIN owner.</p>
+            <div className="mt-2 flex gap-1.5" aria-hidden="true">{[0, 1, 2, 3].map((i) => <span key={i} className="h-7 w-7 rounded border border-slate-300" />)}</div>
+          </div>
+        )}
+      </PhoneFrame>
+      <div role="group" aria-label="Mode tampilan" className="mx-auto mt-5 flex w-full max-w-[300px] border border-slate-300 text-sm font-semibold">
+        {[[true, 'Mode Owner'], [false, 'Mode Kasir (PIN)']].map(([val, name]) => (
+          <button key={name} onClick={() => setOwner(val)} aria-pressed={owner === val} className={`flex-1 px-3 py-2.5 transition-colors ${owner === val ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:text-slate-900'}`}>{name}</button>
+        ))}
+      </div>
+      <p className="mt-2 text-center text-xs text-slate-500">Klik untuk lihat laba hilang saat mode kasir. Data contoh.</p>
+    </div>
+  )
+}
 
 function Hero() {
   return (
-    <section id="top" className="mx-auto grid max-w-6xl gap-12 px-4 pb-20 pt-12 sm:px-6 sm:pt-20 lg:grid-cols-12 lg:gap-10">
-      <div className="lg:col-span-7">
+    <section id="top" className="mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-12 sm:px-6 sm:pt-20 lg:grid-cols-12 lg:gap-10">
+      <div className="lg:col-span-7 lg:pt-6">
         <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 border border-slate-200 bg-white px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-slate-600">
-          <span>v1.0</span><span aria-hidden="true">•</span><span>Ringan 1.8 MB</span><span aria-hidden="true">•</span><span>Bisa Offline</span>
+          <span>v1.0</span><span aria-hidden="true">•</span><span>Ringan 1.8 MB</span><span aria-hidden="true">•</span><span>Jalan di HP & Browser</span>
         </p>
         <h1 className="mt-6 text-[2.35rem] font-extrabold leading-[1.05] tracking-[-0.035em] text-slate-900 sm:text-6xl">
           Kasir cepat, stok terjaga, dan hitung HPP anti-boncos—dalam satu saku.
@@ -136,209 +168,415 @@ function Hero() {
           Karyawan tetap bisa melayani pembeli, tapi laba bersih cuma terlihat oleh owner. Uang di laci dicocokkan tiap shift, dan harga jual dihitung setelah komisi aplikasi.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href={APK} download="Gera-Saku.apk" className={`${btnPrimary} px-5 py-3`}><DownloadIcon /> Download APK Android (1.8 MB)</a>
-          <a href={APP_URL} target="_blank" rel="noopener noreferrer" className={`${btnSecondary} px-5 py-3`}>Coba Langsung di Browser</a>
+          <ApkButton className={`${btnPrimary} px-5 py-3`}>Download APK Android (1.8 MB)</ApkButton>
+          <AppButton className={`${btnSecondary} px-5 py-3`}>Buka Web App</AppButton>
         </div>
         <p className="mt-4 max-w-xl text-xs leading-relaxed text-slate-500">
           Kalau muncul peringatan "sumber tidak dikenal" saat memasang di luar Play Store, pilih <b className="font-semibold text-slate-700">Tetap Download</b> atau <b className="font-semibold text-slate-700">Izinkan</b>.
         </p>
       </div>
-      <div className="lg:col-span-5">
-        <Mockup />
+      <div className="lg:col-span-5"><HeroPhone /></div>
+    </section>
+  )
+}
+
+/* ---------- WHY ---------- */
+
+function BeforeAfter({ before, after }) {
+  return (
+    <div className="mt-6 space-y-2 text-sm">
+      <div className="border border-rose-200 bg-rose-50/50 p-4">
+        <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-rose-600"><CrossIcon /> Sebelum</p>
+        {before}
+      </div>
+      <div className="border border-emerald-200 bg-emerald-50/50 p-4">
+        <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-emerald-700"><CheckIcon /> Sesudah</p>
+        {after}
+      </div>
+    </div>
+  )
+}
+
+function Mini({ k, v, bold }) {
+  return (
+    <div className={`flex justify-between gap-3 py-0.5 ${bold ? 'font-semibold text-slate-900' : 'text-slate-600'}`}>
+      <span>{k}</span><span className={num}>{v}</span>
+    </div>
+  )
+}
+
+function ListLines({ items }) {
+  return <ul className="space-y-1 text-slate-700">{items.map((t) => <li key={t}>{t}</li>)}</ul>
+}
+
+function Why() {
+  // Contoh: modal 17.000 + kemasan 2.000, komisi 20%, target laba Rp4.000.
+  const jualAsal = 25000
+  const sisaAsal = jualAsal * 0.8 - 2000
+  const labaAsal = sisaAsal - 17000
+  const jualAman = safePrice(17000 + 2000 + 4000, 0.2)
+  const labaAman = jualAman * 0.8 - 2000 - 17000
+  return (
+    <section id="kenapa" className="border-y border-slate-200 bg-white">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <SectionHead kicker="01 / Kenapa" title="Ramai, tapi uangnya hilang ke mana?" text="Tiga kebocoran yang paling sering terjadi di warung, kedai, dan toko kecil." />
+        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+          <article className="flex flex-col border border-slate-200 p-6">
+            <span className={label}>Masalah A</span>
+            <h3 className="mt-3 text-xl font-bold tracking-tight text-slate-900">Laci tercampur, selisih tidak ketahuan.</h3>
+            <p className="mt-2 text-sm text-slate-600">Saat dijaga karyawan, uang laci sulit dilacak ke transaksi mana yang bocor.</p>
+            <BeforeAfter
+              before={<ListLines items={['Uang masuk dicatat di buku, kadang lupa', 'Akhir hari: "kok kurang ya?"']} />}
+              after={<><Mini k="Sistem" v={rp(1048000)} /><Mini k="Fisik" v={rp(1038000)} /><Mini bold k="Selisih" v={`− ${rp(10000)}`} /><p className="mt-1 text-xs text-slate-500">Alasan void tercatat per kasir.</p></>}
+            />
+          </article>
+          <article className="flex flex-col border border-slate-200 p-6">
+            <span className={label}>Masalah B</span>
+            <h3 className="mt-3 text-xl font-bold tracking-tight text-slate-900">Harga di aplikasi pesan antar asal pasang.</h3>
+            <p className="mt-2 text-sm text-slate-600">Potongan komisi 20%+ dan biaya kemasan menggerus laba tanpa terasa.</p>
+            <BeforeAfter
+              before={<><Mini k="Harga jual" v={rp(jualAsal)} /><Mini k="Potongan 20%" v={`− ${rp(jualAsal * 0.2)}`} /><Mini k="Kemasan" v={`− ${rp(2000)}`} /><Mini k="Modal" v={`− ${rp(17000)}`} /><Mini bold k="Laba" v={rp(labaAsal)} /></>}
+              after={<><Mini k="Harga jual aman" v={rp(jualAman)} /><Mini k="Potongan 20%" v={`− ${rp(jualAman * 0.2)}`} /><Mini k="Kemasan + modal" v={`− ${rp(19000)}`} /><Mini bold k="Laba" v={rp(labaAman)} /></>}
+            />
+            <p className="mt-3 text-xs text-slate-500">Contoh hitungan. Tarif komisi tiap aplikasi bisa berbeda.</p>
+          </article>
+          <article className="flex flex-col border border-slate-200 p-6">
+            <span className={label}>Masalah C</span>
+            <h3 className="mt-3 text-xl font-bold tracking-tight text-slate-900">Aplikasi kasir lain terasa berat dan mahal.</h3>
+            <p className="mt-2 text-sm text-slate-600">Banyak yang menuntut perangkat khusus, langganan bulanan, dan lemot di HP spek standar.</p>
+            <BeforeAfter
+              before={<ListLines items={['Perlu tablet atau perangkat kasir', 'Langganan tiap bulan', 'Lemot di HP kentang']} />}
+              after={<ListLines items={['Cukup HP yang sudah ada', 'Ringan, hanya 1.8 MB', 'Bisa offline']} />}
+            />
+          </article>
+        </div>
       </div>
     </section>
   )
 }
 
-/* ---------- Simulasi HPP ---------- */
+/* ---------- WHAT: showcase ---------- */
 
-function MoneyInput({ id, value, onChange }) {
+function Panel({ children, caption }) {
   return (
-    <div className="mt-1.5 flex items-center border border-slate-300 bg-white focus-within:border-slate-900">
-      <span className="pl-3 font-mono text-sm text-slate-500">Rp</span>
-      <input
-        id={id}
-        inputMode="numeric"
-        value={value ? value.toLocaleString('id-ID') : ''}
-        placeholder="0"
-        onChange={(e) => onChange(Number(e.target.value.replace(/\D/g, '').slice(0, 9)) || 0)}
-        className={`w-full bg-transparent px-2 py-2.5 text-base text-slate-900 outline-none ${num}`}
-      />
+    <div className="border border-slate-200 bg-white">
+      <div className="p-4 sm:p-6">{children}</div>
+      <p className="border-t border-slate-200 px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-slate-500 sm:px-6">{caption}</p>
     </div>
   )
 }
 
-function PercentInput({ id, value, onChange, max = 100 }) {
+function KasirPanel() {
+  const [pay, setPay] = useState('Tunai')
+  const notes = {
+    Tunai: [['Uang diterima', rp(100000)], ['Kembalian', rp(49000)]],
+    QRIS: [['Status', 'Menunggu pembayaran']],
+    Transfer: [['Status', 'Cek bukti transfer']],
+  }
   return (
-    <div className="mt-1.5 flex items-center border border-slate-300 bg-white focus-within:border-slate-900">
-      <input
-        id={id}
-        inputMode="decimal"
-        value={value}
-        onChange={(e) => {
-          const n = parseFloat(e.target.value.replace(',', '.'))
-          onChange(Number.isFinite(n) ? Math.min(Math.max(n, 0), max) : 0)
-        }}
-        className={`w-full bg-transparent px-3 py-2.5 text-base text-slate-900 outline-none ${num}`}
-      />
-      <span className="pr-3 font-mono text-sm text-slate-500">%</span>
+    <Panel caption="Contoh tampilan • Kasir & log void">
+      <div className="grid gap-6 md:grid-cols-2">
+        <div>
+          <p className={label}>Transaksi</p>
+          <div className="mt-3 divide-y divide-slate-200 border-y border-slate-200 text-sm">
+            <div className="flex justify-between py-2.5"><span>Nasi ayam geprek x2</span><span className={num}>{rp(36000)}</span></div>
+            <div className="flex justify-between py-2.5"><span>Es teh x3</span><span className={num}>{rp(15000)}</span></div>
+            <div className="flex justify-between py-2.5 font-semibold text-slate-900"><span>Total</span><span className={num}>{rp(51000)}</span></div>
+          </div>
+          <div role="group" aria-label="Metode bayar" className="mt-4 flex gap-2">
+            {Object.keys(notes).map((m) => (
+              <button key={m} onClick={() => setPay(m)} aria-pressed={pay === m} className={`flex-1 border px-2 py-2 text-sm font-semibold transition-colors ${pay === m ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 text-slate-700 hover:border-slate-900'}`}>{m}</button>
+            ))}
+          </div>
+          <dl className="mt-3 text-sm">{notes[pay].map(([k, v]) => <Row key={k} k={k} v={v} last />)}</dl>
+        </div>
+        <div>
+          <p className={label}>Log void hari ini</p>
+          <ul className="mt-3 divide-y divide-slate-200 border-y border-slate-200 text-sm">
+            {[['10.42', 'Es teh x1', 'Salah input', 'Dina'], ['11.15', 'Paket hemat A', 'Pelanggan batal', 'Dina']].map(([t, item, why, who]) => (
+              <li key={t} className="py-3">
+                <div className="flex justify-between gap-3"><span className="text-slate-900">{item}</span><span className={`${num} text-slate-500`}>{t}</span></div>
+                <p className="mt-0.5 text-xs text-slate-500">Alasan: {why} • oleh {who}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-slate-500">Setiap pembatalan wajib alasan, jadi mudah diaudit owner.</p>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+function NumberField({ id, text, value, onChange, prefix, suffix, max = 999999999 }) {
+  return (
+    <div>
+      <label htmlFor={id} className="text-sm font-semibold text-slate-900">{text}</label>
+      <div className="mt-1.5 flex items-center border border-slate-300 bg-white focus-within:border-slate-900">
+        {prefix && <span className="pl-3 font-mono text-sm text-slate-500">{prefix}</span>}
+        <input
+          id={id}
+          inputMode="numeric"
+          placeholder="0"
+          value={value ? value.toLocaleString('id-ID') : ''}
+          onChange={(e) => onChange(Math.min(Number(e.target.value.replace(/\D/g, '').slice(0, 9)) || 0, max))}
+          className={`w-full bg-transparent px-2.5 py-2.5 text-base text-slate-900 outline-none ${num}`}
+        />
+        {suffix && <span className="pr-3 font-mono text-sm text-slate-500">{suffix}</span>}
+      </div>
     </div>
   )
 }
 
-function Simulator() {
+function HppPanel() {
   const [modal, setModal] = useState(12000)
   const [markup, setMarkup] = useState(30)
   const [komisi, setKomisi] = useState(20)
   const [layanan, setLayanan] = useState(5)
+  const [tetap, setTetap] = useState(3000000)
 
-  const potonganPct = (komisi + layanan) / 100
-  const valid = potonganPct < 1 && modal > 0
+  const pct = (komisi + layanan) / 100
+  const valid = pct < 1 && modal > 0
   const hargaKasir = modal * (1 + markup / 100)
-  // shortcut: pembulatan ke Rp500 terdekat ke atas, ganti kalau kamu pakai kelipatan lain
-  const hargaOjol = valid ? Math.ceil(hargaKasir / (1 - potonganPct) / 500) * 500 : 0
-  const potongan = hargaOjol * potonganPct
-  const bersih = hargaOjol - potongan
-  const laba = bersih - modal
-
-  const Row = ({ k, v, strong }) => (
-    <div className="flex items-baseline justify-between gap-4 border-b border-slate-200 py-3 last:border-b-0">
-      <dt className="text-sm text-slate-600">{k}</dt>
-      <dd className={`${num} ${strong ? 'text-xl font-semibold text-slate-900 sm:text-2xl' : 'text-base text-slate-900'}`}>{v}</dd>
-    </div>
-  )
+  const hargaOjol = valid ? safePrice(hargaKasir, pct) : 0
+  const potongan = hargaOjol * pct
+  const laba = hargaOjol - potongan - modal
+  const labaKasir = hargaKasir - modal
+  const bep = (l) => (l > 0 && tetap > 0 ? Math.ceil(tetap / l) : null)
 
   return (
-    <section id="simulasi" className="border-y border-slate-200 bg-white">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <p className={label}>Simulasi HPP & Markup Ojol</p>
-          <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-[-0.03em] text-slate-900 sm:text-4xl">Cek harga jual di aplikasi sebelum daftar.</h2>
-          <p className="mt-4 text-slate-600">Masukkan modal per porsi dan potongan aplikasi. Hasilnya harga jual yang masih menyisakan laba setelah dipotong.</p>
-
-          <div className="mt-8 space-y-5">
-            <div>
-              <label htmlFor="modal" className="text-sm font-semibold text-slate-900">Modal bahan baku per porsi</label>
-              <MoneyInput id="modal" value={modal} onChange={setModal} />
+    <Panel caption="Bisa langsung dicoba • Kalkulator HPP, BEP & markup ojol">
+      <div className="grid gap-8 md:grid-cols-2">
+        <div className="space-y-4">
+          <NumberField id="modal" text="Modal bahan baku per porsi" value={modal} onChange={setModal} prefix="Rp" />
+          <NumberField id="markup" text="Target laba (markup dari modal)" value={markup} onChange={setMarkup} suffix="%" max={500} />
+          <div>
+            <p className="text-sm font-semibold text-slate-900">Komisi aplikasi</p>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              {[15, 20, 25, 30].map((k) => (
+                <button key={k} onClick={() => setKomisi(k)} aria-pressed={komisi === k} className={`border px-3.5 py-2 font-mono text-sm transition-colors ${komisi === k ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 text-slate-700 hover:border-slate-900'}`}>{k}%</button>
+              ))}
             </div>
-            <div>
-              <label htmlFor="markup" className="text-sm font-semibold text-slate-900">Target laba (markup dari modal)</label>
-              <PercentInput id="markup" value={markup} onChange={setMarkup} max={500} />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-slate-900">Komisi aplikasi</p>
-              <div className="mt-1.5 flex flex-wrap gap-2">
-                {[15, 20, 25, 30].map((k) => (
-                  <button key={k} onClick={() => setKomisi(k)} aria-pressed={komisi === k} className={`border px-3.5 py-2 font-mono text-sm transition-colors ${komisi === k ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-300 text-slate-700 hover:border-slate-900'}`}>{k}%</button>
-                ))}
-              </div>
-              <p className="mt-2 text-xs text-slate-500">Isi sesuai potongan di aplikasi yang kamu pakai. Angka di atas hanya pilihan cepat.</p>
-            </div>
-            <div>
-              <label htmlFor="layanan" className="text-sm font-semibold text-slate-900">Biaya layanan lain</label>
-              <PercentInput id="layanan" value={layanan} onChange={setLayanan} />
-            </div>
+            <p className="mt-2 text-xs text-slate-500">Pilihan cepat. Isi sesuai potongan aplikasi yang kamu pakai.</p>
           </div>
+          <NumberField id="layanan" text="Biaya layanan lain" value={layanan} onChange={setLayanan} suffix="%" max={100} />
+          <NumberField id="tetap" text="Biaya tetap per bulan (sewa, listrik, gaji)" value={tetap} onChange={setTetap} prefix="Rp" />
         </div>
-
-        <div className="lg:col-span-7 lg:pl-8">
-          <div className="border border-slate-900 bg-slate-50 p-5 sm:p-8" aria-live="polite">
-            {valid ? (
-              <dl>
-                <Row k="Harga jual di kasir sendiri" v={rp(hargaKasir)} />
-                <Row k={`Harga jual aman di aplikasi`} v={rp(hargaOjol)} strong />
-                <Row k={`Potongan ${(komisi + layanan).toLocaleString('id-ID')}%`} v={`− ${rp(potongan)}`} />
-                <Row k="Uang yang kamu terima" v={rp(bersih)} />
-                <Row k="Laba bersih per porsi" v={rp(laba)} strong />
-              </dl>
-            ) : (
-              <p className="py-6 text-sm text-slate-600">Isi modal lebih dari nol, dan pastikan total potongan di bawah 100%.</p>
-            )}
-          </div>
-          <p className="mt-3 text-xs text-slate-500">Harga dibulatkan ke atas ke Rp 500 terdekat. Belum termasuk biaya kemasan dan ongkos tenaga kerja.</p>
+        <div className="border border-slate-900 bg-slate-50 p-4 sm:p-6" aria-live="polite">
+          {valid ? (
+            <dl>
+              <Row k="Harga jual di kasir sendiri" v={rp(hargaKasir)} />
+              <Row k="Harga jual aman di aplikasi" v={rp(hargaOjol)} strong />
+              <Row k={`Potongan ${(komisi + layanan).toLocaleString('id-ID')}%`} v={`− ${rp(potongan)}`} />
+              <Row k="Laba bersih per porsi" v={rp(laba)} strong />
+              <Row k="BEP lewat kasir sendiri" v={bep(labaKasir) ? `${bep(labaKasir).toLocaleString('id-ID')} porsi/bln` : '-'} />
+              <Row k="BEP lewat aplikasi" v={bep(laba) ? `${bep(laba).toLocaleString('id-ID')} porsi/bln` : '-'} last />
+            </dl>
+          ) : (
+            <p className="py-6 text-sm text-slate-600">Isi modal lebih dari nol, dan pastikan total potongan di bawah 100%.</p>
+          )}
+          <p className="mt-4 text-xs text-slate-500">Harga dibulatkan ke atas ke Rp 500. BEP = biaya tetap dibagi laba per porsi. Belum termasuk kemasan.</p>
         </div>
       </div>
+    </Panel>
+  )
+}
+
+function KasPanel() {
+  return (
+    <Panel caption="Contoh tampilan • Buku kas, piutang & PIN owner">
+      <div className="grid gap-6 md:grid-cols-2">
+        <div>
+          <p className={label}>Buku kas hari ini</p>
+          <dl className="mt-3 border-t border-slate-200 text-sm">
+            <Row k="Omzet" v={rp(1248000)} />
+            <Row k="Kas keluar: belanja bahan" v={`− ${rp(380000)}`} />
+            <Row k="Kas keluar: gas" v={`− ${rp(22000)}`} />
+            <Row k="Sisa kas" v={rp(846000)} strong last />
+          </dl>
+        </div>
+        <div className="space-y-6">
+          <div>
+            <p className={label}>Piutang</p>
+            <div className="mt-3 flex items-start justify-between gap-3 border border-slate-200 p-3 text-sm">
+              <div><p className="font-semibold text-slate-900">Katering Bu Ratna</p><p className="text-xs text-slate-500">Jatuh tempo 15 Des</p></div>
+              <span className={`${num} text-slate-900`}>{rp(450000)}</span>
+            </div>
+          </div>
+          <div>
+            <p className={label}>Kunci PIN owner</p>
+            <div className="mt-3 flex items-center justify-between gap-3 border border-slate-200 bg-slate-50 p-3">
+              <span className="flex items-center gap-2 text-sm text-slate-700"><LockIcon /> Laporan laba</span>
+              <span className="flex gap-1.5" aria-label="PIN 4 digit">{[0, 1, 2, 3].map((i) => <span key={i} className="h-3 w-3 rounded-full bg-slate-900" />)}</span>
+            </div>
+            <p className="mt-2 text-xs text-slate-500">Kasir bisa transaksi, tapi laba hanya terbuka dengan PIN.</p>
+          </div>
+        </div>
+      </div>
+    </Panel>
+  )
+}
+
+function InvoicePanel() {
+  return (
+    <Panel caption="Contoh tampilan • Invoice PDF siap kirim">
+      <div className="mx-auto max-w-md border border-slate-300 bg-white p-5 text-sm shadow-sm">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-9 w-9 place-items-center bg-slate-900 font-bold text-white">W</span>
+            <div><p className="font-bold text-slate-900">Warung Contoh</p><p className="text-xs text-slate-500">Jl. Melati No. 8</p></div>
+          </div>
+          <div className="text-right"><p className="font-mono text-xs text-slate-500">INVOICE</p><p className={`${num} text-slate-900`}>INV-0042</p></div>
+        </div>
+        <p className="mt-4 text-xs text-slate-500">Kepada</p>
+        <p className="font-semibold text-slate-900">Katering Bu Ratna</p>
+        <div className="mt-4 divide-y divide-slate-200 border-y border-slate-200">
+          {[['Nasi box x30', 360000], ['Es teh cup x30', 90000]].map(([n, a]) => (
+            <div key={n} className="flex justify-between gap-3 py-2"><span>{n}</span><span className={num}>{rp(a)}</span></div>
+          ))}
+          <div className="flex justify-between gap-3 py-2 font-semibold text-slate-900"><span>Total</span><span className={num}>{rp(450000)}</span></div>
+        </div>
+        <p className="mt-3 text-xs text-slate-500">Status: belum lunas • jatuh tempo 15 Des</p>
+        <div className="mt-4 bg-[#61E3FC] py-2.5 text-center text-sm font-semibold text-slate-900">Kirim via WhatsApp</div>
+      </div>
+    </Panel>
+  )
+}
+
+const FEATURES = [
+  ['Kasir Cepat & Catatan Void Transparan', 'Tunai, QRIS, transfer. Setiap pembatalan wajib alasan.', KasirPanel],
+  ['Kalkulator HPP, BEP & Markup Ojol', 'Modal, titik impas, dan harga jual aman setelah komisi.', HppPanel],
+  ['Buku Kas, Piutang & Kunci PIN Owner', 'Omzet, kas keluar, dan laba terlindungi PIN pemilik.', KasPanel],
+  ['Invoice PDF Siap Kirim WhatsApp', 'Tagihan rapi berlogo toko untuk pelanggan B2B atau katering.', InvoicePanel],
+]
+
+function Showcase() {
+  const [tab, setTab] = useState(0)
+  const onKey = (e) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+    e.preventDefault()
+    const next = (tab + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : 3)) % 4
+    setTab(next)
+    document.getElementById(`ftab-${next}`)?.focus()
+  }
+  return (
+    <section id="fitur" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <SectionHead kicker="02 / Apa yang kamu dapat" title="Empat alat, satu aplikasi ringan." text="Klik tiap fitur untuk melihat tampilannya. Kalkulator HPP bisa langsung kamu coba di sini." />
+      <div className="mt-10 grid gap-6 lg:grid-cols-12">
+        <div role="tablist" aria-label="Fitur" onKeyDown={onKey} className="grid grid-cols-2 gap-2 lg:col-span-4 lg:grid-cols-1">
+          {FEATURES.map(([title, text], i) => (
+            <button key={title} id={`ftab-${i}`} role="tab" aria-selected={tab === i} aria-controls={`fpanel-${i}`} tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}
+              className={`border p-3 text-left transition-colors sm:p-4 ${tab === i ? 'border-slate-900 bg-white' : 'border-slate-200 hover:border-slate-400'}`}>
+              <span className={`${label} ${tab === i ? '!text-slate-900' : ''}`}>0{i + 1}</span>
+              <span className="mt-1.5 block text-sm font-bold leading-snug text-slate-900">{title}</span>
+              <span className="mt-1 hidden text-xs leading-relaxed text-slate-600 sm:block">{text}</span>
+            </button>
+          ))}
+        </div>
+        <div className="min-w-0 lg:col-span-8">
+          {FEATURES.map(([, , Panel], i) => (
+            <div key={i} id={`fpanel-${i}`} role="tabpanel" aria-labelledby={`ftab-${i}`} hidden={tab !== i}><Panel /></div>
+          ))}
+        </div>
+      </div>
+      <Comparison />
     </section>
   )
 }
 
-/* ---------- Fitur (bento) ---------- */
+const COMPARE = [
+  ['Jalan di HP yang sudah ada', 'Ya, tanpa aplikasi', 'Sering butuh tablet / perangkat khusus', 'Ya'],
+  ['Ukuran aplikasi', 'Tidak ada', 'Cenderung berat', '1.8 MB'],
+  ['Hitung HPP & BEP', 'Manual, rawan salah', 'Beda-beda, kadang paket tambahan', 'Bawaan'],
+  ['Cek selisih laci & log void', 'Tidak tercatat', 'Umumnya ada', 'Ada'],
+  ['Mode demo tanpa daftar', 'Tidak ada', 'Beda-beda', 'Ada'],
+  ['Biaya', 'Gratis', 'Biasanya langganan bulanan', 'Dibuat untuk kantong UMKM'],
+]
 
-function Card({ no, title, text, span, children }) {
+function Comparison() {
   return (
-    <article className={`flex flex-col border border-slate-200 bg-white p-6 sm:p-7 ${span}`}>
-      <span className={label}>{no}</span>
+    <div className="mt-16">
+      <p className={label}>Perbandingan singkat</p>
+      <div className="mt-4 overflow-x-auto border border-slate-200 bg-white">
+        <table className="w-full min-w-[640px] border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 bg-slate-50">
+              <th scope="col" className="p-3 font-medium text-slate-500"><span className="sr-only">Aspek</span></th>
+              <th scope="col" className="p-3 font-semibold text-slate-700">Buku tulis</th>
+              <th scope="col" className="p-3 font-semibold text-slate-700">Aplikasi POS berat / mahal</th>
+              <th scope="col" className="border-x-2 border-t-2 border-slate-900 bg-[#61E3FC]/30 p-3 font-bold text-slate-900">Gera Saku</th>
+            </tr>
+          </thead>
+          <tbody>
+            {COMPARE.map(([k, a, b, c], i) => (
+              <tr key={k} className="border-b border-slate-200 last:border-b-0">
+                <th scope="row" className="p-3 font-semibold text-slate-900">{k}</th>
+                <td className="p-3 text-slate-600">{a}</td>
+                <td className="p-3 text-slate-600">{b}</td>
+                <td className={`border-x-2 border-slate-900 bg-[#61E3FC]/15 p-3 font-semibold text-slate-900 ${i === COMPARE.length - 1 ? 'border-b-2' : ''}`}>{c}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-slate-500">Kolom aplikasi POS berupa gambaran umum, bukan merek tertentu. Fitur dan harga tiap aplikasi bisa berbeda.</p>
+    </div>
+  )
+}
+
+/* ---------- HOW ---------- */
+
+function Step({ no, title, text, children }) {
+  return (
+    <li className="flex flex-col border border-slate-200 bg-white p-6">
+      <span className="font-mono text-3xl font-medium text-slate-300">{no}</span>
       <h3 className="mt-4 text-xl font-bold tracking-tight text-slate-900">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>
       <div className="mt-auto pt-6">{children}</div>
-    </article>
+    </li>
   )
 }
 
-function Features() {
+function How() {
   return (
-    <section id="fitur" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <p className={label}>Fitur Operasional</p>
-      <h2 className="mt-4 max-w-2xl text-3xl font-extrabold leading-tight tracking-[-0.03em] text-slate-900 sm:text-4xl">Empat hal yang bikin toko tetap rapi.</h2>
-      <div className="mt-10 grid gap-4 md:grid-cols-12">
-        <Card no="01" span="md:col-span-7" title="Mode Kasir & Kunci PIN Owner" text="Karyawan tetap bisa transaksi tanpa melihat total laba bersih pemilik. Buka laporan laba harus pakai PIN owner.">
-          <div className="flex gap-2 font-mono text-xs">
-            <span className="border border-slate-300 px-2.5 py-1.5 text-slate-700">Kasir: transaksi</span>
-            <span className="border border-slate-900 bg-slate-900 px-2.5 py-1.5 text-white">Owner: + laba (PIN)</span>
-          </div>
-        </Card>
-        <Card no="02" span="md:col-span-5" title="Rekapan Shift & Cek Selisih Laci" text="Hitung uang fisik di laci lawan catatan sistem. Alasan void tercatat untuk diaudit.">
-          <dl className={`space-y-1.5 text-sm ${num}`}>
-            <div className="flex justify-between"><dt className="text-slate-500">Sistem</dt><dd>{rp(1048000)}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Fisik</dt><dd>{rp(1038000)}</dd></div>
-            <div className="flex justify-between border-t border-slate-200 pt-1.5 font-semibold"><dt>Selisih</dt><dd>− {rp(10000)}</dd></div>
-          </dl>
-        </Card>
-        <Card no="03" span="md:col-span-5" title="Kalkulator HPP, BEP & Markup Ojol" text="Hitung modal, titik impas, dan harga jual yang aman setelah potongan komisi marketplace.">
-          <a href="#simulasi" className="text-sm font-semibold text-slate-900 underline decoration-[#61E3FC] decoration-2 underline-offset-4">Coba simulasinya</a>
-        </Card>
-        <Card no="04" span="md:col-span-7" title="Ringan & Siap Offline (APK / PWA)" text="Tetap lancar di HP Android spek standar. Ukuran APK sekitar 1.8 MB.">
-          <p className={`${label} text-slate-700`}>APK 1.8 MB • Offline • Android & iPhone</p>
-        </Card>
+    <section id="mulai" className="border-t border-slate-200 bg-white">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <SectionHead kicker="03 / Cara mulai" title="Tiga langkah, kurang dari 2 menit." />
+        <ol className="mt-10 grid gap-4 md:grid-cols-3">
+          <Step no="01" title="Unduh APK atau buka browser" text="Tanpa beli perangkat kasir baru. Di iPhone, buka web app lalu Bagikan → Tambah ke Layar Utama.">
+            <div className="flex items-center justify-between border border-slate-200 bg-slate-50 p-3 text-sm">
+              <span className="font-mono text-slate-900">Gera-Saku.apk</span><span className={`${num} text-slate-500`}>1.8 MB</span>
+            </div>
+          </Step>
+          <Step no="02" title="Coba mode demo atau buat akun toko" text="Langsung tes input menu dan simulasi kasir dalam sekali ketuk, tanpa daftar dulu.">
+            <AppButton className={`${btnSecondary} w-full`}>Coba Demo di Browser</AppButton>
+          </Step>
+          <Step no="03" title="Input modal dan mulai transaksi" text="Atur PIN owner, serahkan mode kasir ke karyawan, lalu pantau laporan bersih dari mana saja.">
+            <div className="flex items-center gap-3 border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+              <LockIcon /> PIN owner <span className="ml-auto flex gap-1.5">{[0, 1, 2, 3].map((i) => <span key={i} className="h-2.5 w-2.5 rounded-full bg-slate-900" />)}</span>
+            </div>
+          </Step>
+        </ol>
       </div>
     </section>
   )
 }
 
-/* ---------- Pasang ---------- */
+/* ---------- CTA + Footer ---------- */
 
-function Lane({ tag, title, steps }) {
+function BottomCta() {
   return (
-    <div className="border border-slate-200 bg-white p-6 sm:p-7">
-      <p className={label}>{tag}</p>
-      <h3 className="mt-3 text-xl font-bold tracking-tight text-slate-900">{title}</h3>
-      <ol className="mt-5 divide-y divide-slate-200 border-t border-slate-200">
-        {steps.map((s, i) => (
-          <li key={i} className="flex gap-4 py-3.5 text-sm text-slate-700">
-            <span className="font-mono text-slate-400">0{i + 1}</span><span>{s}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
-}
-
-function Install() {
-  return (
-    <section id="pasang" className="border-t border-slate-200">
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <p className={label}>Cara Pasang</p>
-        <h2 className="mt-4 max-w-2xl text-3xl font-extrabold leading-tight tracking-[-0.03em] text-slate-900 sm:text-4xl">Dua jalur, pilih yang paling gampang.</h2>
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <Lane tag="Jalur A / Android" title="Pasang APK" steps={['Tap Download APK dan tunggu file selesai diunduh.', 'Buka file Gera-Saku.apk. Kalau muncul peringatan sumber tidak dikenal, pilih Izinkan.', 'Tap Pasang, lalu buka Gera Saku dari layar utama.']} />
-          <Lane tag="Jalur B / Browser" title="Tambahkan ke Layar Utama" steps={['Buka Web App Gera Saku di Chrome (Android) atau Safari (iPhone).', 'Android: menu titik tiga, lalu Instal aplikasi / Tambahkan ke layar utama. iPhone: tombol Bagikan, lalu Tambah ke Layar Utama.', 'Buka dari ikon baru di layar utama, seperti aplikasi biasa.']} />
+    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+      <div className="bg-slate-900 p-6 sm:p-12">
+        <h2 className="max-w-2xl text-3xl font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-5xl">Berhenti menebak. Hitung dulu, jual kemudian.</h2>
+        <p className="mt-4 max-w-xl text-slate-300">Pasang di HP yang sudah kamu punya. Hanya 1.8 MB.</p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <ApkButton className={`${btnPrimary} px-5 py-3`}>Download APK (1.8 MB)</ApkButton>
+          <AppButton className="inline-flex items-center justify-center rounded-md border border-slate-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-white">Coba Demo di Browser</AppButton>
         </div>
       </div>
     </section>
   )
 }
-
-/* ---------- Footer ---------- */
 
 function Footer() {
   return (
@@ -366,9 +604,10 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
-        <Simulator />
-        <Features />
-        <Install />
+        <Why />
+        <Showcase />
+        <How />
+        <BottomCta />
       </main>
       <Footer />
     </div>
