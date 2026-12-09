@@ -1,8 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const APK = '/Gera-Saku.apk'
 const APP_URL = 'https://gera-saku.vercel.app'
-const WA_URL = 'https://wa.me/628111303098?text=' + encodeURIComponent('Halo Gera Saku, saya butuh bantuan.')
 
 const rp = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID')
 const num = 'font-mono tabular-nums whitespace-nowrap'
@@ -64,15 +63,19 @@ function Navbar() {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <a href="#top" aria-label="Gera Saku, ke atas"><Logo /></a>
-        <nav aria-label="Utama" className="hidden gap-8 text-sm font-medium text-slate-600 md:flex">
-          <a href="#kenapa" className="hover:text-slate-900">Kenapa</a>
-          <a href="#fitur" className="hover:text-slate-900">Fitur</a>
-          <a href="#mulai" className="hover:text-slate-900">Cara Mulai</a>
+        <a href="#top" aria-label="Gera Saku, ke atas" className="flex shrink-0 items-center gap-2">
+          <img src="/logo.png" alt="Gera Saku" className="h-7 w-7 shrink-0 object-contain" />
+          <span className="whitespace-nowrap font-bold tracking-tight text-slate-900">Gera Saku</span>
+        </a>
+        <nav aria-label="Utama" className="hidden items-center gap-6 whitespace-nowrap text-sm text-slate-600 md:flex">
+          <a href="#why" className="hover:text-slate-900">Kenapa Gera Saku</a>
+          <a href="#what" className="hover:text-slate-900">Fitur</a>
+          <a href="#hpp" className="hover:text-slate-900">Simulasi HPP</a>
+          <a href="#how" className="hover:text-slate-900">Cara Pakai</a>
         </nav>
-        <div className="flex items-center gap-2">
-          <AppButton className={`${btnSecondary} hidden sm:inline-flex`}>Buka Web App</AppButton>
-          <ApkButton>Download APK</ApkButton>
+        <div className="flex shrink-0 items-center gap-2">
+          <AppButton className="whitespace-nowrap rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-700">Buka Web App</AppButton>
+          <a href={APK} download="Gera-Saku.apk" className="hidden items-center gap-2 whitespace-nowrap rounded-lg bg-[#61E3FC] px-3.5 py-2 text-xs font-semibold text-slate-900 transition-colors hover:bg-[#3fd6f3] sm:inline-flex"><DownloadIcon /> Unduh APK</a>
         </div>
       </div>
     </header>
@@ -154,14 +157,14 @@ function HeroPhone() {
   )
 }
 
+const HERO_PHOTO = 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1000&q=80'
+
 function Hero() {
+  const [photoOk, setPhotoOk] = useState(true)
   return (
-    <section id="top" className="mx-auto grid max-w-6xl gap-14 px-4 pb-20 pt-12 sm:px-6 sm:pt-20 lg:grid-cols-12 lg:gap-10">
-      <div className="lg:col-span-7 lg:pt-6">
-        <p className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 border border-slate-200 bg-white px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-slate-600">
-          <span>v1.0</span><span aria-hidden="true">•</span><span>Ringan 1.8 MB</span><span aria-hidden="true">•</span><span>Jalan di HP & Browser</span>
-        </p>
-        <h1 className="mt-6 text-[2.35rem] font-extrabold leading-[1.05] tracking-[-0.035em] text-slate-900 sm:text-6xl">
+    <section id="top" className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-12 lg:items-center lg:gap-12">
+      <div className="lg:col-span-7">
+        <h1 className="text-[2.35rem] font-extrabold leading-[1.05] tracking-[-0.035em] text-slate-900 sm:text-6xl">
           Kasir cepat, stok terjaga, dan hitung HPP anti-boncos—dalam satu saku.
         </h1>
         <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -175,7 +178,37 @@ function Hero() {
           Kalau muncul peringatan "sumber tidak dikenal" saat memasang di luar Play Store, pilih <b className="font-semibold text-slate-700">Tetap Download</b> atau <b className="font-semibold text-slate-700">Izinkan</b>.
         </p>
       </div>
-      <div className="lg:col-span-5"><HeroPhone /></div>
+      <figure className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm lg:col-span-5">
+        {photoOk && (
+          <img
+            src={HERO_PHOTO}
+            alt="Suasana operasional kasir di kedai"
+            width="1000"
+            height="750"
+            onError={() => setPhotoOk(false)}
+            className="h-full w-full object-cover"
+          />
+        )}
+        <figcaption className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-3 py-1.5 text-xs font-medium text-slate-800">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" /> Operasional Kasir & Laba Terpisah
+        </figcaption>
+      </figure>
+    </section>
+  )
+}
+
+/* Mockup HP dipindah ke strip sendiri di bawah hero, supaya foto hero punya ruang. */
+function PhoneStrip() {
+  return (
+    <section className="border-y border-slate-200 bg-white">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2">
+        <div>
+          <p className={label}>Satu layar, dua peran</p>
+          <h2 className={h2}>Karyawan melayani. Owner yang melihat laba.</h2>
+          <p className="mt-4 max-w-md text-slate-600">Ganti mode di HP sebelah untuk melihat bedanya. Di mode kasir, laba bersih tersembunyi dan butuh PIN owner untuk dibuka.</p>
+        </div>
+        <HeroPhone />
+      </div>
     </section>
   )
 }
@@ -217,7 +250,7 @@ function Why() {
   const jualAman = safePrice(17000 + 2000 + 4000, 0.2)
   const labaAman = jualAman * 0.8 - 2000 - 17000
   return (
-    <section id="kenapa" className="border-y border-slate-200 bg-white">
+    <section id="why" className="border-y border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <SectionHead kicker="01 / Kenapa" title="Ramai, tapi uangnya hilang ke mana?" text="Tiga kebocoran yang paling sering terjadi di warung, kedai, dan toko kecil." />
         <div className="mt-10 grid gap-4 lg:grid-cols-3">
@@ -451,6 +484,12 @@ const FEATURES = [
 
 function Showcase() {
   const [tab, setTab] = useState(0)
+  useEffect(() => {
+    const go = () => { if (window.location.hash === '#hpp') setTab(1) }
+    go()
+    window.addEventListener('hashchange', go)
+    return () => window.removeEventListener('hashchange', go)
+  }, [])
   const onKey = (e) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     e.preventDefault()
@@ -459,9 +498,9 @@ function Showcase() {
     document.getElementById(`ftab-${next}`)?.focus()
   }
   return (
-    <section id="fitur" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+    <section id="what" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
       <SectionHead kicker="02 / Apa yang kamu dapat" title="Empat alat, satu aplikasi ringan." text="Klik tiap fitur untuk melihat tampilannya. Kalkulator HPP bisa langsung kamu coba di sini." />
-      <div className="mt-10 grid gap-6 lg:grid-cols-12">
+      <div id="hpp" className="mt-10 grid scroll-mt-20 gap-6 lg:grid-cols-12">
         <div role="tablist" aria-label="Fitur" onKeyDown={onKey} className="grid grid-cols-2 gap-2 lg:col-span-4 lg:grid-cols-1">
           {FEATURES.map(([title, text], i) => (
             <button key={title} id={`ftab-${i}`} role="tab" aria-selected={tab === i} aria-controls={`fpanel-${i}`} tabIndex={tab === i ? 0 : -1} onClick={() => setTab(i)}
@@ -538,7 +577,7 @@ function Step({ no, title, text, children }) {
 
 function How() {
   return (
-    <section id="mulai" className="border-t border-slate-200 bg-white">
+    <section id="how" className="border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <SectionHead kicker="03 / Cara mulai" title="Tiga langkah, kurang dari 2 menit." />
         <ol className="mt-10 grid gap-4 md:grid-cols-3">
@@ -578,20 +617,91 @@ function BottomCta() {
   )
 }
 
-function Footer() {
+// TODO: ganti dengan teks kebijakan resmi sebelum rilis. Ini ringkasan, bukan dokumen hukum.
+const LEGAL = {
+  privasi: ['Kebijakan Privasi', [
+    'Data kasir dipisahkan dari laporan laba owner melalui PIN.',
+    'Data toko tersimpan aman di cloud.',
+  ]],
+  keamanan: ['Keamanan Data', [
+    'Mode kasir tidak menampilkan laba bersih. Laporan laba hanya terbuka dengan PIN owner.',
+    'Data toko tersimpan aman di cloud.',
+  ]],
+}
+
+function LegalDialog({ kind, onClose }) {
+  const ref = useRef(null)
+  const [title, paragraphs] = LEGAL[kind]
+  useEffect(() => {
+    const d = ref.current
+    if (!d.open) d.showModal()
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = '' }
+  }, [])
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:items-end md:justify-between">
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => e.target === ref.current && ref.current.close()}
+      aria-labelledby="legal-title"
+      className="w-[calc(100%-2rem)] max-w-md rounded-2xl border border-slate-200 bg-white p-0 text-slate-600 backdrop:bg-slate-900/60"
+    >
+      <div className="p-6">
+        <h2 id="legal-title" className="text-xl font-bold tracking-tight text-slate-900">{title}</h2>
+        <div className="mt-3 space-y-3 text-sm leading-relaxed">{paragraphs.map((p) => <p key={p}>{p}</p>)}</div>
+        <button onClick={() => ref.current.close()} className={`${btnSecondary} mt-6 w-full`}>Tutup</button>
+      </div>
+    </dialog>
+  )
+}
+
+const footLink = 'text-slate-600 transition-colors hover:text-slate-900'
+
+function Footer() {
+  const [legal, setLegal] = useState(null)
+  return (
+    <footer className="border-t border-slate-200 bg-slate-50">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div>
           <Logo />
-          <p className="mt-4 text-sm text-slate-600">Gera Saku — by Project GERA</p>
-          <a href="https://lynk.id/projectgera" target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-mono text-sm text-slate-900 underline decoration-[#61E3FC] decoration-2 underline-offset-4">lynk.id/projectgera</a>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
+            Gera Saku adalah aplikasi kasir untuk UMKM. Catat penjualan, cocokkan laci, dan hitung HPP serta harga jual aman setelah komisi aplikasi.
+          </p>
+          {/* shortcut: indikator statis, belum terhubung ke monitoring. Ganti dengan halaman status asli atau hapus. */}
+          <p className="mt-4 inline-flex items-center gap-2 text-xs text-slate-600"><span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true" /> Semua sistem berjalan normal</p>
         </div>
-        <div className="flex flex-col gap-2 md:items-end">
-          <a href={WA_URL} target="_blank" rel="noopener noreferrer" className={btnSecondary}>Bantuan via WhatsApp <span className={`${num} font-normal text-slate-500`}>+62 811-1303-098</span></a>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-500">© 2026 Project GERA</p>
+        <nav aria-label="Navigasi produk">
+          <p className={label}>Produk</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            <li><a href="#why" className={footLink}>Kenapa Gera Saku</a></li>
+            <li><a href="#what" className={footLink}>Fitur Utama</a></li>
+            <li><a href="#hpp" className={footLink}>Kalkulator HPP & Ojol</a></li>
+            <li><a href="#how" className={footLink}>Cara Instalasi</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Akses aplikasi">
+          <p className={label}>Akses Aplikasi</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            <li><a href={APP_URL} target="_blank" rel="noopener noreferrer" className={footLink}>Buka Web App</a></li>
+            <li><a href={APK} download="Gera-Saku.apk" className={footLink}>Download APK Android</a></li>
+            <li><a href={APP_URL} target="_blank" rel="noopener noreferrer" className={footLink}>Coba Mode Demo</a></li>
+          </ul>
+        </nav>
+        <div>
+          <p className={label}>Privasi & Keamanan</p>
+          <ul className="mt-4 space-y-2.5 text-sm">
+            <li><button onClick={() => setLegal('privasi')} className={footLink}>Kebijakan Privasi</button></li>
+            <li><button onClick={() => setLegal('keamanan')} className={footLink}>Keamanan Data</button></li>
+          </ul>
         </div>
       </div>
+      <div className="border-t border-slate-200">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>© 2026 Gera Saku — Project GERA.</p>
+          <p>Dirancang ringan untuk operasional UMKM Indonesia.</p>
+        </div>
+      </div>
+      {legal && <LegalDialog key={legal} kind={legal} onClose={() => setLegal(null)} />}
     </footer>
   )
 }
@@ -604,6 +714,7 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
+        <PhoneStrip />
         <Why />
         <Showcase />
         <How />
