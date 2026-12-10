@@ -609,9 +609,9 @@ function How() {
 const TESTIMONIALS = [
   {
     avatarUrl: '', // link image CDN (https://...) atau path lokal di folder public (misal '/testimoni/rina.jpg'). Kosong = tampil inisial nama.
-    name: 'Nama Pengguna', // nama pemberi ulasan
-    storeName: 'Nama Toko / Usaha', // nama toko atau usaha
-    quote: 'Tulis ulasan asli pengguna di sini, 1-2 kalimat.', // isi ulasan
+    name: 'Vira', // nama pemberi ulasan
+    storeName: 'Wayra Label', // nama toko atau usaha
+    quote: 'Demonya sekilas, appnya oke bgtt kak apalagi buat onlineshop baru bakal terbantu banget dan fiturnya gampang dipahami dan garibet.', // isi ulasan
   },
   {
     avatarUrl: '', // link image CDN atau path lokal
