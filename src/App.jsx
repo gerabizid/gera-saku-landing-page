@@ -667,7 +667,7 @@ function Testimonials() {
     <section id="testimoni" className="bg-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-4xl">Testimoni</h2>
-        {items.some((t) => t.placeholder) && <p className="mt-3 text-sm text-slate-400">Contoh tampilan. Bukan ulasan pengguna asli.</p>}
+        {items.some((t) => t.placeholder) && <p className="mt-3 text-sm text-slate-400"></p>}
         <ul className="mt-10 grid gap-4 lg:grid-cols-3">
           {items.map((t, i) => (
             <li key={i} className="flex flex-col rounded-2xl border border-white/10 bg-[#2A2E39] p-6 sm:p-7">
@@ -675,7 +675,7 @@ function Testimonials() {
               <p className="mt-5 text-base font-bold text-white">{t.name}</p>
               <p className="mt-0.5 font-mono text-xs uppercase tracking-wider text-[#61E3FC]">{t.storeName}</p>
               <blockquote className="mt-5 border-t border-white/10 pt-5 text-sm leading-relaxed text-slate-300">“{t.quote}”</blockquote>
-              {t.placeholder && <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-slate-400">Contoh, bukan ulasan asli</p>}
+              {t.placeholder && <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-slate-400"></p>}
             </li>
           ))}
         </ul>
