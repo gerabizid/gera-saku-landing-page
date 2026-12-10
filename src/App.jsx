@@ -67,7 +67,7 @@ function Navbar() {
           <img src="/logo.png" alt="Gera Saku" className="h-7 w-7 shrink-0 object-contain" />
           <span className="whitespace-nowrap font-bold tracking-tight text-slate-900">Gera Saku</span>
         </a>
-        <nav aria-label="Utama" className="hidden items-center gap-6 whitespace-nowrap text-sm text-slate-600 md:flex">
+        <nav aria-label="Utama" className="hidden items-center gap-4 whitespace-nowrap text-sm text-slate-600 md:flex lg:gap-6">
           <a href="#why" className="hover:text-slate-900">Kenapa Gera Saku</a>
           <a href="#what" className="hover:text-slate-900">Fitur</a>
           <a href="#hpp" className="hover:text-slate-900">Simulasi HPP</a>
@@ -600,6 +600,62 @@ function How() {
   )
 }
 
+/* ---------- TESTIMONI ---------- */
+
+/*
+  GANTI ISI DI SINI dengan ulasan asli. Struktur JSX di bawah tidak perlu diubah.
+  - avatarUrl : link gambar CDN (https://...) atau path lokal di folder public (misal '/testimoni/rina.jpg').
+                Kosongkan ('') untuk memakai inisial nama. Kalau gambar gagal dimuat, inisial juga dipakai.
+  - name      : nama orang (pakai nama asli hanya dengan izin yang bersangkutan).
+  - storeName : nama toko / usaha.
+  - quote     : ulasan singkat, 1-2 kalimat, apa adanya.
+  - placeholder: true = data contoh. Hapus baris ini (atau ubah ke false) saat sudah diisi ulasan asli.
+*/
+const TESTIMONIALS = [
+  { avatarUrl: '', name: 'Nama Pengguna', storeName: 'Nama Toko / Usaha', quote: '[Placeholder] Ganti dengan ulasan asli dari pengguna Gera Saku.', placeholder: true },
+  { avatarUrl: '', name: 'Nama Pengguna', storeName: 'Nama Toko / Usaha', quote: '[Placeholder] Ganti dengan ulasan asli dari pengguna Gera Saku.', placeholder: true },
+  { avatarUrl: '', name: 'Nama Pengguna', storeName: 'Nama Toko / Usaha', quote: '[Placeholder] Ganti dengan ulasan asli dari pengguna Gera Saku.', placeholder: true },
+]
+
+// Data contoh (placeholder: true) hanya tampil saat `npm run dev`. Di hasil build / Vercel ia disembunyikan,
+// supaya ulasan palsu tidak pernah tayang. Ubah ke `true` hanya kalau kamu sengaja ingin menampilkannya.
+const SHOW_PLACEHOLDERS = import.meta.env.DEV
+
+function Avatar({ url, name }) {
+  const [broken, setBroken] = useState(false)
+  if (url && !broken) {
+    return <img src={url} alt={name} loading="lazy" onError={() => setBroken(true)} className="h-16 w-16 rounded-full border border-white/10 object-cover" />
+  }
+  return (
+    <span aria-hidden="true" className="grid h-16 w-16 place-items-center rounded-full bg-[#61E3FC] text-2xl font-bold text-slate-900">
+      {name.trim().charAt(0).toUpperCase() || '?'}
+    </span>
+  )
+}
+
+function Testimonials() {
+  const items = TESTIMONIALS.filter((t) => !t.placeholder || SHOW_PLACEHOLDERS)
+  if (items.length === 0) return null
+  return (
+    <section id="testimoni" className="bg-slate-900">
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+        <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-4xl">Testimoni</h2>
+        <ul className="mt-10 grid gap-4 lg:grid-cols-3">
+          {items.map((t, i) => (
+            <li key={i} className="flex flex-col rounded-2xl border border-white/10 bg-[#2A2E39] p-6 sm:p-7">
+              <Avatar url={t.avatarUrl} name={t.name} />
+              <p className="mt-5 text-base font-bold text-white">{t.name}</p>
+              <p className="mt-0.5 font-mono text-xs uppercase tracking-wider text-[#61E3FC]">{t.storeName}</p>
+              <blockquote className="mt-5 border-t border-white/10 pt-5 text-sm leading-relaxed text-slate-300">“{t.quote}”</blockquote>
+              {t.placeholder && <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-slate-500">Placeholder, ganti sebelum rilis</p>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
 /* ---------- FAQ ---------- */
 
 const FAQS = [
@@ -766,6 +822,7 @@ export default function App() {
         <Showcase />
         <How />
         <BottomCta />
+        <Testimonials />
         <Faq />
       </main>
       <Footer />
