@@ -615,9 +615,9 @@ const TESTIMONIALS = [
   },
   {
     avatarUrl: '', // link image CDN atau path lokal
-    name: 'Nama Pengguna',
-    storeName: 'Nama Toko / Usaha',
-    quote: 'Tulis ulasan asli pengguna di sini, 1-2 kalimat.',
+    name: 'Didiet',
+    storeName: 'Enigma Creative',
+    quote: 'Sangat bagus, untuk semua UMKM yg baru dan bisa mereka bisa mengukur margin nya sendiri.',
   },
   {
     avatarUrl: '', // link image CDN atau path lokal
