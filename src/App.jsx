@@ -603,22 +603,36 @@ function How() {
 /* ---------- TESTIMONI ---------- */
 
 /*
-  GANTI ISI DI SINI dengan ulasan asli. Struktur JSX di bawah tidak perlu diubah.
-  - avatarUrl : link gambar CDN (https://...) atau path lokal di folder public (misal '/testimoni/rina.jpg').
-                Kosongkan ('') untuk memakai inisial nama. Kalau gambar gagal dimuat, inisial juga dipakai.
-  - name      : nama orang (pakai nama asli hanya dengan izin yang bersangkutan).
-  - storeName : nama toko / usaha.
-  - quote     : ulasan singkat, 1-2 kalimat, apa adanya.
-  - placeholder: true = data contoh. Hapus baris ini (atau ubah ke false) saat sudah diisi ulasan asli.
+  Cara ganti: edit 3 objek di bawah, struktur JSX tidak perlu diubah.
+  Saat sudah diisi ulasan ASLI, hapus baris `placeholder: true` pada objek itu.
 */
 const TESTIMONIALS = [
-  { avatarUrl: '', name: 'Ismail Hagi', storeName: 'Prodtcg', quote: '[Placeholder] Awalnya nyoba Mode Demo dulu sebelum pakai akun sendiri, ternyata enteng dibuka di HP dan langsung ngerti cara pakainya', },
-  { avatarUrl: '', name: 'Nama Pengguna', storeName: 'Nama Toko / Usaha', quote: '[Placeholder] Ganti dengan ulasan asli dari pengguna Gera Saku.', placeholder: true },
-  { avatarUrl: '', name: 'Nama Pengguna', storeName: 'Nama Toko / Usaha', quote: '[Placeholder] Ganti dengan ulasan asli dari pengguna Gera Saku.', placeholder: true },
+  {
+    avatarUrl: '', // link image CDN (https://...) atau path lokal di folder public (misal '/testimoni/raka.jpg'). Kosong = tampil inisial.
+    name: 'Raka Pratama', // nama pemberi ulasan
+    storeName: 'Warung Kopi Raka', // nama toko / usaha
+    quote: 'Enak karena nggak pakai ribet hitung stok per porsi pas lagi ramai—tinggal klik menu, transaksi masuk, dan rekap harian langsung kelihatan.', // ulasan, 1-2 kalimat
+    placeholder: true, // CONTOH. Hapus baris ini setelah diganti ulasan asli.
+  },
+  {
+    avatarUrl: '', // link image CDN atau path lokal
+    name: 'Nadia Kusuma',
+    storeName: 'Dapur Nadia',
+    quote: 'Bagian kalkulator HPP sama margin-nya paling ngebantu banget, jadi nggak asal patok harga jual dan kelihatan mana yang beneran untung.',
+    placeholder: true,
+  },
+  {
+    avatarUrl: '', // link image CDN atau path lokal
+    name: 'Dimas Saputra',
+    storeName: 'Kedai Dimas',
+    quote: 'Awalnya nyoba Mode Demo dulu sebelum pakai akun sendiri, ternyata enteng dibuka di HP dan langsung ngerti cara pakainya.',
+    placeholder: true,
+  },
 ]
 
-// Data contoh (placeholder: true) hanya tampil saat `npm run dev`. Di hasil build / Vercel ia disembunyikan,
-// supaya ulasan palsu tidak pernah tayang. Ubah ke `true` hanya kalau kamu sengaja ingin menampilkannya.
+// Kartu bertanda `placeholder: true` HANYA tampil saat `npm run dev`; di build/Vercel disembunyikan.
+// Alasan: nama dan ulasan di atas contoh, bukan pengguna nyata. Menayangkannya sebagai testimoni asli menyesatkan pengunjung.
+// Untuk sekadar melihat tampilan di web hasil deploy, ubah sementara jadi `true`, lalu kembalikan sebelum rilis.
 const SHOW_PLACEHOLDERS = import.meta.env.DEV
 
 function Avatar({ url, name }) {
@@ -647,7 +661,7 @@ function Testimonials() {
               <p className="mt-5 text-base font-bold text-white">{t.name}</p>
               <p className="mt-0.5 font-mono text-xs uppercase tracking-wider text-[#61E3FC]">{t.storeName}</p>
               <blockquote className="mt-5 border-t border-white/10 pt-5 text-sm leading-relaxed text-slate-300">“{t.quote}”</blockquote>
-              {t.placeholder && <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-slate-500">Placeholder, ganti sebelum rilis</p>}
+              {t.placeholder && <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-slate-500">Contoh, ganti sebelum rilis</p>}
             </li>
           ))}
         </ul>
