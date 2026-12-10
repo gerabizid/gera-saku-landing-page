@@ -612,7 +612,7 @@ function How() {
   - placeholder: true = data contoh. Hapus baris ini (atau ubah ke false) saat sudah diisi ulasan asli.
 */
 const TESTIMONIALS = [
-  { avatarUrl: '', name: 'Nama Pengguna', storeName: 'Nama Toko / Usaha', quote: '[Placeholder] Ganti dengan ulasan asli dari pengguna Gera Saku.', placeholder: true },
+  { avatarUrl: '', name: 'Ismail Hagi', storeName: 'Prodtcg', quote: '[Placeholder] Awalnya nyoba Mode Demo dulu sebelum pakai akun sendiri, ternyata enteng dibuka di HP dan langsung ngerti cara pakainya', placeholder: true },
   { avatarUrl: '', name: 'Nama Pengguna', storeName: 'Nama Toko / Usaha', quote: '[Placeholder] Ganti dengan ulasan asli dari pengguna Gera Saku.', placeholder: true },
   { avatarUrl: '', name: 'Nama Pengguna', storeName: 'Nama Toko / Usaha', quote: '[Placeholder] Ganti dengan ulasan asli dari pengguna Gera Saku.', placeholder: true },
 ]
