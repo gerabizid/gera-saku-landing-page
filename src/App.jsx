@@ -600,6 +600,53 @@ function How() {
   )
 }
 
+/* ---------- FAQ ---------- */
+
+const FAQS = [
+  ['Apa itu Gera Saku?', 'Gera Saku adalah aplikasi kasir (Point of Sale), pencatatan arus kas, serta kalkulator HPP, BEP, dan margin jualan yang berjalan ringan di browser maupun HP/APK untuk membantu UMKM mencatat transaksi dan menghitung modal/keuntungan harian secara praktis.'],
+  ['Bagaimana cara mulai pakai? Bisa coba dulu tanpa daftar?', 'Bisa. Kamu bisa langsung mencoba Mode Demo lewat web app atau mengunduh APK Android (Gera-Saku.apk) untuk memasangnya di HP. Setelah cocok, kamu bisa membuat akun untuk mulai mencatat transaksi milikmu sendiri.'],
+  ['Apakah data pada Mode Demo terpisah dari akun pengguna asli?', 'Ya. Data contoh pada Mode Demo dipisahkan dari akun pengguna asli agar riwayat transaksi dan catatan usaha yang kamu jalankan tetap bersih sejak awal dipakai.'],
+  ['Kenapa saat memasang APK muncul peringatan "sumber tidak dikenal"?', 'Karena file APK diunduh langsung dari situs resmi (Gera-Saku.apk), bukan lewat toko aplikasi pihak ketiga. Saat muncul peringatan izin instalasi dari browser atau pengelola file, pilih Izinkan atau Tetap Download / Pasang agar proses instalasi berjalan normal.'],
+  ['Apakah di menu/produk ada pengaturan stok barang?', 'Tidak ada fitur manajemen stok per menu. Kamu cukup membuat kategori dan daftar menu/item siap pakai untuk langsung dicatat saat transaksi, sehingga alur kasir tetap cepat dan tidak ribet mengisi stok tiap hari—sementara perhitungan modal tetap terbantu lewat fitur HPP, BEP, dan margin.'],
+  ['Apakah transaksi yang diinput di satu perangkat langsung sinkron di perangkat lain?', 'Data tercatat sesuai akun/toko yang digunakan. Untuk pemakaian di lebih dari satu perangkat, pastikan kamu masuk ke akun yang sama dan lakukan refresh/buka ulang halaman bila layar tidak langsung memperbarui tampilan, karena sinkronisasi real-time lintas perangkat masih terus disempurnakan.'],
+  ['Bagaimana cara kerja perhitungan HPP, BEP, dan margin?', 'Kamu cukup memasukkan biaya modal/bahan baku, biaya operasional, dan harga jual. Kalkulatornya membantu memperkirakan modal per item/porsi, titik impas (BEP), serta simulasi margin termasuk potongan komisi layanan pesan-antar agar harga jual tetap aman.'],
+]
+
+function Faq() {
+  const [open, setOpen] = useState(0)
+  return (
+    <section id="faq" className="border-t border-slate-200 bg-white">
+      <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+        <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] text-slate-900 sm:text-4xl">FAQ</h2>
+        <div className="mt-8 border-t border-slate-200">
+          {FAQS.map(([q, a], i) => {
+            const active = open === i
+            return (
+              <div key={q} className="border-b border-slate-200">
+                <h3>
+                  <button
+                    id={`faq-q${i}`}
+                    onClick={() => setOpen(active ? -1 : i)}
+                    aria-expanded={active}
+                    aria-controls={`faq-a${i}`}
+                    className="flex w-full items-center justify-between gap-4 py-5 text-left text-base font-semibold text-slate-900 transition-colors hover:text-slate-600"
+                  >
+                    <span>{q}</span>
+                    <span aria-hidden="true" className={`grid h-7 w-7 shrink-0 place-items-center border font-mono text-base transition-colors ${active ? 'border-slate-900 bg-[#61E3FC]' : 'border-slate-300'}`}>{active ? '−' : '+'}</span>
+                  </button>
+                </h3>
+                <div id={`faq-a${i}`} role="region" aria-labelledby={`faq-q${i}`} hidden={!active}>
+                  <p className="max-w-2xl pb-6 text-sm leading-relaxed text-slate-600 sm:text-base">{a}</p>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
+    </section>
+  )
+}
+
 /* ---------- CTA + Footer ---------- */
 
 function BottomCta() {
@@ -719,6 +766,7 @@ export default function App() {
         <Showcase />
         <How />
         <BottomCta />
+        <Faq />
       </main>
       <Footer />
     </div>
