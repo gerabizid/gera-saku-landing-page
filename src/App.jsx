@@ -603,37 +603,29 @@ function How() {
 /* ---------- TESTIMONI ---------- */
 
 /*
-  Cara ganti: edit 3 objek di bawah, struktur JSX tidak perlu diubah.
-  Saat sudah diisi ulasan ASLI, hapus baris `placeholder: true` pada objek itu.
+  Cara ganti: edit 3 objek di bawah. Struktur JSX di bawahnya tidak perlu diubah.
+  Tambah atau kurangi objek sesuka kamu (grid menyesuaikan).
 */
 const TESTIMONIALS = [
   {
-    avatarUrl: '', // link image CDN (https://...) atau path lokal di folder public (misal '/testimoni/raka.jpg'). Kosong = tampil inisial.
-    name: 'Raka Pratama', // nama pemberi ulasan
-    storeName: 'Warung Kopi Raka', // nama toko / usaha
-    quote: 'Enak karena nggak pakai ribet hitung stok per porsi pas lagi ramai—tinggal klik menu, transaksi masuk, dan rekap harian langsung kelihatan.', // ulasan, 1-2 kalimat
-    
+    avatarUrl: '', // link image CDN (https://...) atau path lokal di folder public (misal '/testimoni/rina.jpg'). Kosong = tampil inisial nama.
+    name: 'Nama Pengguna', // nama pemberi ulasan
+    storeName: 'Nama Toko / Usaha', // nama toko atau usaha
+    quote: 'Tulis ulasan asli pengguna di sini, 1-2 kalimat.', // isi ulasan
   },
   {
     avatarUrl: '', // link image CDN atau path lokal
-    name: 'Nadia Kusuma',
-    storeName: 'Dapur Nadia',
-    quote: 'Bagian kalkulator HPP sama margin-nya paling ngebantu banget, jadi nggak asal patok harga jual dan kelihatan mana yang beneran untung.',
-    ,
+    name: 'Nama Pengguna',
+    storeName: 'Nama Toko / Usaha',
+    quote: 'Tulis ulasan asli pengguna di sini, 1-2 kalimat.',
   },
   {
     avatarUrl: '', // link image CDN atau path lokal
-    name: 'Dimas Saputra',
-    storeName: 'Kedai Dimas',
-    quote: 'Awalnya nyoba Mode Demo dulu sebelum pakai akun sendiri, ternyata enteng dibuka di HP dan langsung ngerti cara pakainya.',
-    ,
+    name: 'Nama Pengguna',
+    storeName: 'Nama Toko / Usaha',
+    quote: 'Tulis ulasan asli pengguna di sini, 1-2 kalimat.',
   },
 ]
-
-// Kartu bertanda `placeholder: true` tampil dengan label "Contoh, bukan ulasan asli" dan catatan di bawah judul.
-// Set ke `false` untuk menyembunyikan semua kartu contoh (misalnya sebelum ulasan asli siap).
-// Saat ulasan asli sudah menggantikan semuanya, label dan catatan hilang otomatis.
-const SHOW_PLACEHOLDERS = true
 
 function Avatar({ url, name }) {
   const [broken, setBroken] = useState(false)
@@ -648,34 +640,17 @@ function Avatar({ url, name }) {
 }
 
 function Testimonials() {
-  const items = TESTIMONIALS.filter((t) => !t.placeholder || SHOW_PLACEHOLDERS)
-  // Belum ada ulasan asli: tampilkan ajakan jujur, bukan kartu palsu. Begitu ada objek tanpa `placeholder`, kartu asli otomatis menggantikannya.
-  if (items.length === 0) {
-    return (
-      <section id="testimoni" className="bg-slate-900">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-4xl">Testimoni</h2>
-          <div className="mt-10 rounded-2xl border border-white/10 bg-[#2A2E39] p-6 sm:p-8">
-            <p className="max-w-xl text-base leading-relaxed text-slate-300">Ulasan dari pengguna Gera Saku akan tampil di sini. Mau jadi yang pertama? Coba Mode Demo atau pasang APK-nya, lalu ceritakan pengalamanmu.</p>
-            <a href={APP_URL} target="_blank" rel="noopener noreferrer" className={`${btnPrimary} mt-6`}>Coba Mode Demo</a>
-          </div>
-        </div>
-      </section>
-    )
-  }
   return (
     <section id="testimoni" className="bg-slate-900">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <h2 className="text-3xl font-extrabold leading-tight tracking-[-0.03em] text-white sm:text-4xl">Testimoni</h2>
-        {items.some((t) => t.placeholder) && <p className="mt-3 text-sm text-slate-400"></p>}
-        <ul className="mt-10 grid gap-4 lg:grid-cols-3">
-          {items.map((t, i) => (
+        <ul className="mt-10 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {TESTIMONIALS.map((t, i) => (
             <li key={i} className="flex flex-col rounded-2xl border border-white/10 bg-[#2A2E39] p-6 sm:p-7">
               <Avatar url={t.avatarUrl} name={t.name} />
               <p className="mt-5 text-base font-bold text-white">{t.name}</p>
               <p className="mt-0.5 font-mono text-xs uppercase tracking-wider text-[#61E3FC]">{t.storeName}</p>
               <blockquote className="mt-5 border-t border-white/10 pt-5 text-sm leading-relaxed text-slate-300">“{t.quote}”</blockquote>
-              {t.placeholder && <p className="mt-4 font-mono text-[11px] uppercase tracking-wider text-slate-400"></p>}
             </li>
           ))}
         </ul>
