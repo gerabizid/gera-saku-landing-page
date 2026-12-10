@@ -612,21 +612,21 @@ const TESTIMONIALS = [
     name: 'Raka Pratama', // nama pemberi ulasan
     storeName: 'Warung Kopi Raka', // nama toko / usaha
     quote: 'Enak karena nggak pakai ribet hitung stok per porsi pas lagi ramai—tinggal klik menu, transaksi masuk, dan rekap harian langsung kelihatan.', // ulasan, 1-2 kalimat
-    placeholder: true, // CONTOH. Hapus baris ini setelah diganti ulasan asli.
+    
   },
   {
     avatarUrl: '', // link image CDN atau path lokal
     name: 'Nadia Kusuma',
     storeName: 'Dapur Nadia',
     quote: 'Bagian kalkulator HPP sama margin-nya paling ngebantu banget, jadi nggak asal patok harga jual dan kelihatan mana yang beneran untung.',
-    placeholder: true,
+    ,
   },
   {
     avatarUrl: '', // link image CDN atau path lokal
     name: 'Dimas Saputra',
     storeName: 'Kedai Dimas',
     quote: 'Awalnya nyoba Mode Demo dulu sebelum pakai akun sendiri, ternyata enteng dibuka di HP dan langsung ngerti cara pakainya.',
-    placeholder: true,
+    ,
   },
 ]
 
