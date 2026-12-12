@@ -246,7 +246,7 @@ function Features() {
 
 function How() {
   const steps = [
-    ['Buka di Browser / Pasang di HP', <>Akses <span className="font-mono text-[#61E3FC]">gera-saku.vercel.app</span> tanpa perlu spek HP tinggi atau beli mesin kasir tambahan. Mau versi APK? <a href={APK} download="Gera-Saku.apk" className="underline decoration-[#61E3FC] underline-offset-4">Unduh APK Android</a>.</>],
+    ['Buka di Browser / Pasang di HP', <>Akses aplikasinya langsung tanpa perlu spek HP tinggi atau beli mesin kasir tambahan. Mau versi APK? <a href={APK} download="Gera-Saku.apk" className="underline decoration-[#61E3FC] underline-offset-4">Unduh APK Android</a>.<span className="mt-4 block"><AppLink className={btnPrimary}>Buka Aplikasi</AppLink></span></>],
     ['Coba Data Demo atau Input Menu Toko', 'Uji alur kasir pakai akun demo, atau langsung masukkan daftar produk dan HPP tokomu.'],
     ['Mulai Jualan & Pantau Laba Bersih', 'Catat setiap transaksi harian dan unduh laporan PDF/CSV kapan saja dibutuhkan.'],
   ]
@@ -280,39 +280,39 @@ const PRO = {
 const PRO_FEATURES = ['Invoice PDF berlogo toko kustom', 'Ekspor laporan PDF & CSV bulanan/penuh', 'Keamanan PIN Owner & Void Log', 'Sinkronisasi real-time antar-perangkat', 'Dukungan multi-cabang']
 const STARTER_FEATURES = ['Fitur kasir harian dasar', 'Pencatatan transaksi', 'Perhitungan HPP awal tanpa batas waktu']
 
+function ProCard({ p, name }) {
+  return (
+    <article className="relative flex flex-col border-2 border-slate-900 bg-white p-6 sm:p-8">
+      <span className="absolute -top-3 left-6 bg-[#61E3FC] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-900" style={{ backgroundColor: '#61E3FC' }}>{p.badge}</span>
+      <h3 className="text-xl font-bold tracking-tight text-slate-900">{name}</h3>
+      <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
+        <span className={`text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl ${num}`}>{p.price}</span>
+        <span className="text-sm text-slate-500">{p.per}</span>
+      </p>
+      <p className="mt-1 text-sm text-slate-500">Harga normal <s className={num}>{p.normal}</s></p>
+      {p.note && <p className="mt-2 text-sm font-semibold text-emerald-700">{p.note}</p>}
+      <p className="mt-6 text-sm font-semibold text-slate-900">{p.lead}</p>
+      <ul className="mt-3 flex-1 space-y-3 text-sm text-slate-700">{PRO_FEATURES.map((f) => <li key={f} className="flex gap-2.5"><CheckIcon />{f}</li>)}</ul>
+      <AppLink className={`${btnPrimary} mt-8 w-full`}>Buka Aplikasi</AppLink>
+    </article>
+  )
+}
+
 function Pricing() {
-  const [yearly, setYearly] = useState(false)
-  const p = yearly ? PRO.tahunan : PRO.bulanan
   return (
     <section id="biaya" className="border-y border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <SectionHead kicker="Biaya" title="Soal Biaya, Biar Jelas" />
-        <div className="mt-8 inline-flex border border-slate-300 text-sm font-semibold" role="group" aria-label="Periode tagihan">
-          {[[false, 'Bulanan'], [true, 'Tahunan']].map(([v, name]) => (
-            <button key={name} onClick={() => setYearly(v)} aria-pressed={yearly === v} className={`px-5 py-2.5 transition-colors ${yearly === v ? 'bg-slate-900 text-white' : 'bg-white text-slate-600 hover:text-slate-900'}`}>{name}{v && <span className="ml-1.5 font-mono text-[11px] font-normal opacity-80">−28%</span>}</button>
-          ))}
-        </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
+        <div className="mt-10 grid gap-6 lg:grid-cols-3">
           <article className="flex flex-col border border-slate-200 bg-white p-6 sm:p-8">
             <h3 className="text-xl font-bold tracking-tight text-slate-900">Starter</h3>
-            <p className="mt-4"><span className={`text-4xl font-extrabold tracking-tight text-slate-900 ${num}`}>Rp 0</span></p>
+            <p className="mt-4"><span className={`text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl ${num}`}>Rp 0</span></p>
             <p className="mt-1 text-sm text-slate-500">Gratis</p>
             <ul className="mt-6 flex-1 space-y-3 text-sm text-slate-700">{STARTER_FEATURES.map((f) => <li key={f} className="flex gap-2.5"><CheckIcon />{f}</li>)}</ul>
             <AppLink className={`${btnSecondary} mt-8 w-full`}>Buka Aplikasi Gratis</AppLink>
           </article>
-          <article className="relative flex flex-col border-2 border-slate-900 bg-white p-6 sm:p-8">
-            <span className="absolute -top-3 left-6 bg-[#61E3FC] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-900">{p.badge}</span>
-            <h3 className="text-xl font-bold tracking-tight text-slate-900">Pro {yearly ? 'Tahunan' : 'Bulanan'}</h3>
-            <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
-              <span className={`text-4xl font-extrabold tracking-tight text-slate-900 ${num}`}>{p.price}</span>
-              <span className="text-sm text-slate-500">{p.per}</span>
-            </p>
-            <p className="mt-1 text-sm text-slate-500">Harga normal <s className={num}>{p.normal}</s></p>
-            {p.note && <p className="mt-2 text-sm font-semibold text-emerald-700">{p.note}</p>}
-            <p className="mt-6 text-sm font-semibold text-slate-900">{p.lead}</p>
-            <ul className="mt-3 flex-1 space-y-3 text-sm text-slate-700">{PRO_FEATURES.map((f) => <li key={f} className="flex gap-2.5"><CheckIcon />{f}</li>)}</ul>
-            <AppLink className={`${btnPrimary} mt-8 w-full`}>Buka Aplikasi</AppLink>
-          </article>
+          <ProCard p={PRO.bulanan} name="Pro Bulanan" />
+          <ProCard p={PRO.tahunan} name="Pro Tahunan" />
         </div>
       </div>
     </section>
